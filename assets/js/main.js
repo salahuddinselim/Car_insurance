@@ -36,4 +36,35 @@
     window.addEventListener('load', finish);
     setTimeout(finish, 1400);
   }
+
+  const quoteForm = document.getElementById('quoteForm');
+  const formStatus = document.getElementById('formStatus');
+  if (quoteForm && formStatus) {
+    const required = Array.from(quoteForm.querySelectorAll('[required]'));
+    required.forEach(field => {
+      field.addEventListener('input', () => {
+        if (field.checkValidity()) field.removeAttribute('aria-invalid');
+      });
+    });
+    quoteForm.addEventListener('submit', event => {
+      let invalid = null;
+      required.forEach(field => {
+        if (!field.checkValidity()) {
+          field.setAttribute('aria-invalid', 'true');
+          if (!invalid) invalid = field;
+        } else {
+          field.removeAttribute('aria-invalid');
+        }
+      });
+      if (invalid) {
+        event.preventDefault();
+        formStatus.textContent = 'Please complete the required name and phone fields before sending.';
+        formStatus.className = 'form-status is-visible is-error';
+        invalid.focus();
+        return;
+      }
+      formStatus.textContent = 'Opening your email app with your quote details — or call (08) 9459 6307 directly.';
+      formStatus.className = 'form-status is-visible';
+    });
+  }
 })();

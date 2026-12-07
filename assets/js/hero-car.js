@@ -9,29 +9,50 @@
 
   const loading = document.getElementById('carLoading');
   const chapters = Array.from(document.querySelectorAll('.chapter'));
+  const navLinks = Array.from(document.querySelectorAll('.navlinks a[href^="#"]'));
   const railCount = document.getElementById('chapterCount');
   const railName = document.getElementById('chapterName');
   const railProgress = document.getElementById('chapterProgress');
   const rail = document.getElementById('chapterRail');
+  const prevBtn = document.getElementById('chapterPrev');
+  const nextBtn = document.getElementById('chapterNext');
+  const dragCue = document.getElementById('dragCue');
+  const finishUI = document.getElementById('finishUI');
+  const footer = document.querySelector('footer');
   const swatches = Array.from(document.querySelectorAll('[data-finish]'));
   const autoButton = document.getElementById('finishAuto');
+  const vehicleButtons = Array.from(document.querySelectorAll('[data-vehicle]'));
+  const vehicleAutoButton = document.getElementById('vehicleAuto');
+  const specCar = document.getElementById('specCar');
+  const specOutput = document.getElementById('specOutput');
+  const specAccel = document.getElementById('specAccel');
+  const specSpeed = document.getElementById('specSpeed');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const FINISHES = [
     { hex: 0xd40000, label: 'Rosso' },
     { hex: 0xe4e0d5, label: 'Bone' },
-    { hex: 0x3b4246, label: 'Graphite' }
+    { hex: 0x4d565c, label: 'Graphite' }
+  ];
+
+  const VEHICLES = [
+    { name: 'Ferrari 458 Italia', output: '570 hp', accel: '3.4 s', speed: '325 km/h' },
+    { name: 'BMW M4 Competition', output: '503 hp', accel: '3.9 s', speed: '290 km/h' }
   ];
 
   // ── Story & Scroll State ────────────────────────────────────────────────────
   const storyState = {
     progress: 0,
     chapterFloat: 0,
-    targetX: 2.45,
+    targetX: 2.75,
     velocity: 0,
     smoothVelocity: 0
   };
   const finishState = { mode: 'auto', manual: 0 };
+  const vehicleState = { mode: 'auto', manual: 0, active: 0 };
+  let activeChapterIndex = 0;
+  let hasDragged = false;
+  let ensureBMWLoaded = null;
 
   const clamp = (v, mn, mx) => Math.max(mn, Math.min(mx, v));
   const damp = (a, b, lambda, dt) => a + (b - a) * (1 - Math.exp(-lambda * dt));
@@ -40,6 +61,21 @@
     const active = finishState.mode === 'auto' ? 'auto' : String(finishState.manual);
     swatches.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.finish === active)));
     if (autoButton) autoButton.setAttribute('aria-pressed', String(finishState.mode === 'auto'));
+  }
+
+  function updateSpecs(vi) {
+    const v = VEHICLES[vi] || VEHICLES[0];
+    if (specCar) specCar.textContent = v.name;
+    if (specOutput) specOutput.innerHTML = v.output + ' <small>illustrative</small>';
+    if (specAccel) specAccel.innerHTML = v.accel + ' <small>illustrative</small>';
+    if (specSpeed) specSpeed.innerHTML = v.speed + ' <small>illustrative</small>';
+  }
+
+  function updateVehicleUI(displayIndex) {
+    const vi = displayIndex !== undefined ? displayIndex : (vehicleState.mode === 'auto' ? vehicleState.active : vehicleState.manual);
+    vehicleButtons.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.vehicle) === vi)));
+    if (vehicleAutoButton) vehicleAutoButton.setAttribute('aria-pressed', String(vehicleState.mode === 'auto'));
+    updateSpecs(vi);
   }
 
   swatches.forEach(btn => {
@@ -55,10 +91,32 @@
       updateFinishUI();
     });
   }
+  vehicleButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.vehicle);
+      vehicleState.mode = 'manual';
+      vehicleState.manual = idx;
+      if (idx === 1 && ensureBMWLoaded) ensureBMWLoaded();
+      updateVehicleUI(idx);
+    });
+  });
+  if (vehicleAutoButton) {
+    vehicleAutoButton.addEventListener('click', () => {
+      vehicleState.mode = 'auto';
+      updateVehicleUI();
+    });
+  }
   updateFinishUI();
+  updateVehicleUI(0);
 
   // Copy on the right is wider-set than the hero copy, so the car travels further left to clear it.
-  const sides = chapters.map(c => c.dataset.side === 'left' ? -3.15 : 2.45);
+  function sideFactor() {
+    const w = window.innerWidth;
+    if (w < 700) return 0;
+    if (w < 1200) return 0.84;
+    return 1;
+  }
+  const sides = chapters.map(c => c.dataset.side === 'left' ? -2.95 : 2.75);
   let lastScrollY = window.scrollY;
 
   // ── High Performance Cached Chapter Metrics (Zero Reflow on Scroll) ────────
@@ -98,17 +156,48 @@
     const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
     storyState.chapterFloat = index + eased;
-    storyState.targetX = sides[index] + (sides[Math.min(index + 1, sides.length - 1)] - sides[index]) * eased;
+    storyState.targetX = (sides[index] + (sides[Math.min(index + 1, sides.length - 1)] - sides[index]) * eased) * sideFactor();
+
+    const active = clamp(Math.round(storyState.chapterFloat), 0, chapters.length - 1);
+    activeChapterIndex = active;
 
     if (railCount && railName && railProgress) {
-      const active = clamp(Math.round(storyState.chapterFloat), 0, chapters.length - 1);
       railCount.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0');
       railName.textContent = chapters[active].dataset.chapter || '';
       railProgress.style.transform = 'scaleX(' + storyState.progress.toFixed(4) + ')';
       // The hero has its own scroll cue in that corner, and nothing may cover the quote form.
       if (rail) rail.classList.toggle('is-hidden', active === 0 || active === chapters.length - 1);
+      if (prevBtn) prevBtn.disabled = active <= 0;
+      if (nextBtn) nextBtn.disabled = active >= chapters.length - 1;
+    }
+
+    if (navLinks.length) {
+      const currentId = chapters[active] ? '#' + chapters[active].id : '';
+      navLinks.forEach(link => link.classList.toggle('is-active', link.getAttribute('href') === currentId));
+    }
+
+    if (dragCue) {
+      dragCue.classList.toggle('is-hidden', hasDragged || active !== 0);
+    }
+
+    if (storyState.progress > 0.14 && ensureBMWLoaded) {
+      ensureBMWLoaded();
+    }
+
+    if (finishUI) {
+      const mobile = window.innerWidth < 700;
+      const footerVisible = footer ? footer.getBoundingClientRect().top < window.innerHeight - 16 : false;
+      finishUI.classList.toggle('is-hidden', footerVisible || (mobile && active === chapters.length - 1));
     }
   }
+
+  function jumpChapter(delta) {
+    const next = clamp(activeChapterIndex + delta, 0, chapters.length - 1);
+    const target = chapters[next];
+    if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+  if (prevBtn) prevBtn.addEventListener('click', () => jumpChapter(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => jumpChapter(1));
 
   // RAF throttled scroll listener - eliminates frame hitching
   let scrollTicking = false;
@@ -209,10 +298,10 @@
 
     // ── Floor & Grid ──────────────────────────────────────────────────────────
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x040607,
-      metalness: 0.88,
-      roughness: 0.34,
-      envMapIntensity: 0.28
+      color: 0x050708,
+      metalness: 0.35,
+      roughness: 0.72,
+      envMapIntensity: 0.14
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -227,7 +316,7 @@
     scene.add(grid);
 
     // ── Lights ────────────────────────────────────────────────────────────────
-    const hemi = new THREE.HemisphereLight(0xb8cce0, 0x060809, 0.28);
+    const hemi = new THREE.HemisphereLight(0xc2d4e8, 0x080a0c, 0.42);
     scene.add(hemi);
 
     const key = new THREE.DirectionalLight(0xfff2e0, 2.6);
@@ -331,7 +420,7 @@
     const outerRingMat = new THREE.MeshBasicMaterial({ color: 0xe6a230, transparent: true, opacity: 0.62 });
     const innerRingMat = new THREE.MeshBasicMaterial({ color: 0x8e9499, transparent: true, opacity: 0.14 });
     [[3.18, 0.016, outerRingMat], [2.56, 0.008, innerRingMat]].forEach(([r, t, mat]) => {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, t, 6, 96), mat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, t, 12, 96), mat);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.02;
       turntable.add(ring);
@@ -364,11 +453,11 @@
     // ── Car Materials ─────────────────────────────────────────────────────────
     const bodyMaterial = new THREE.MeshPhysicalMaterial({
       color: FINISHES[0].hex,
-      metalness: 1,
-      roughness: 0.19,
+      metalness: 0.28,
+      roughness: 0.22,
       clearcoat: 1,
-      clearcoatRoughness: 0.018,
-      envMapIntensity: 1.5,
+      clearcoatRoughness: 0.025,
+      envMapIntensity: 1.4,
       reflectivity: 1
     });
     const detailsMaterial = new THREE.MeshStandardMaterial({
@@ -402,11 +491,86 @@
     const cameraTarget = new THREE.Vector3(0, 0.55, 0);
     const smoothCameraTarget = new THREE.Vector3(0, 0.55, 0);
 
-    // ── GLTF Model Load ───────────────────────────────────────────────────────
+    // ── GLTF Model Load (Ferrari 458 + BMW M4) ───────────────────────────────
     const draco = new DRACOLoader();
     draco.setDecoderPath(asset('vendor/draco/'));
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(draco);
+
+    let ferrariGroup = null;
+    let bmwGroup = null;
+    let bmwLoading = false;
+    let vehicleMix = 0;
+
+    function loadBMW() {
+      if (bmwLoading || bmwGroup) return;
+      bmwLoading = true;
+      gltfLoader.load(
+        asset('models/bmw_m4.glb'),
+        gltf => {
+          const inner = new THREE.Group();
+          inner.add(gltf.scene);
+          // Align BMW M4 front-3/4 angle to match Ferrari on the turntable
+          inner.rotation.y = -Math.PI / 2;
+
+          gltf.scene.traverse(obj => {
+            if (!obj.isMesh) return;
+            obj.castShadow = renderer.shadowMap.enabled;
+            obj.receiveShadow = renderer.shadowMap.enabled;
+            const matName = obj.material && obj.material.name ? obj.material.name : '';
+            if (matName === 'Meshesbody151Mtl') {
+              obj.material = bodyMaterial;
+            } else if (matName === 'Mesheswindows1Mtl') {
+              obj.material = glassMaterial;
+            } else if (matName === 'Meshesm8rim1Mtl' || matName === 'Meshesm8rim0011Mtl') {
+              obj.material = detailsMaterial;
+            }
+          });
+
+          const fitted = new THREE.Group();
+          fitted.add(inner);
+          const bounds = new THREE.Box3().setFromObject(fitted);
+          const size = bounds.getSize(new THREE.Vector3());
+          fitted.scale.setScalar((4.45 / Math.max(size.x, size.z)) * 0.84);
+          const scaled = new THREE.Box3().setFromObject(fitted);
+          const centre = scaled.getCenter(new THREE.Vector3());
+          fitted.position.set(-centre.x, -scaled.min.y + 0.013, -centre.z);
+
+          const shadowCanvas = document.createElement('canvas');
+          shadowCanvas.width = 256;
+          shadowCanvas.height = 256;
+          const sCtx = shadowCanvas.getContext('2d');
+          const sGrad = sCtx.createRadialGradient(128, 128, 12, 128, 128, 124);
+          sGrad.addColorStop(0, 'rgba(0,0,0,0.72)');
+          sGrad.addColorStop(0.55, 'rgba(0,0,0,0.34)');
+          sGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          sCtx.fillStyle = sGrad;
+          sCtx.fillRect(0, 0, 256, 256);
+          const bmwShadow = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.65, 4.9),
+            new THREE.MeshBasicMaterial({
+              map: new THREE.CanvasTexture(shadowCanvas),
+              transparent: true,
+              depthWrite: false
+            })
+          );
+          bmwShadow.rotation.x = -Math.PI / 2;
+          bmwShadow.position.y = 0.0135;
+          bmwShadow.renderOrder = 2;
+
+          const container = new THREE.Group();
+          container.add(fitted);
+          container.add(bmwShadow);
+          container.visible = false;
+          turntable.add(container);
+          bmwGroup = container;
+          bmwLoading = false;
+        },
+        undefined,
+        () => { bmwLoading = false; }
+      );
+    }
+    ensureBMWLoaded = loadBMW;
 
     gltfLoader.load(
       asset('models/ferrari.glb'),
@@ -441,13 +605,20 @@
           })
         );
         shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = 0.002;
         shadowPlane.renderOrder = 2;
         car.add(shadowPlane);
 
         car.scale.setScalar(0.84);
-        turntable.add(car);
+        car.position.y = 0.013;
+        ferrariGroup = new THREE.Group();
+        ferrariGroup.add(car);
+        turntable.add(ferrariGroup);
         ready = true;
         if (loading) loading.classList.add('is-done');
+
+        // Preload second brand quietly once initial hero vehicle is ready
+        setTimeout(() => { if (ensureBMWLoaded) ensureBMWLoaded(); }, 1200);
 
         if (window.gsap && !reduceMotion) {
           showroomRoot.position.y = -3.2;
@@ -481,6 +652,10 @@
       pointer.y = (e.clientY / window.innerHeight - 0.5) * 2;
       if (!dragging) return;
       const dx = e.clientX - lastPointerX;
+      if (!hasDragged && Math.abs(dx) > 4) {
+        hasDragged = true;
+        if (dragCue) dragCue.classList.add('is-hidden');
+      }
       dragVelocityX = dx * 0.006;
       turntable.rotation.y += dragVelocityX;
       lastPointerX = e.clientX;
@@ -498,10 +673,10 @@
       camera.aspect = W / H;
       const mobile = W < 700;
       camera.fov = mobile ? 44 : 32;
-      baseCameraY = mobile ? 2.7 : 2.1;
-      baseCameraZ = mobile ? 13.0 : 11.2;
-      // On phones the copy fills the upper viewport; aim higher so the car sits in the lower third.
-      cameraTarget.y = mobile ? 2.3 : 0.55;
+      baseCameraY = mobile ? 2.85 : 2.1;
+      baseCameraZ = mobile ? 14.0 : 11.2;
+      // On phones the copy fills the upper viewport; aim higher so the car sits in the lower band.
+      cameraTarget.y = mobile ? 3.1 : 0.55;
       camera.updateProjectionMatrix();
       measureChapters();
       updateStory();
@@ -551,16 +726,44 @@
         return;
       }
 
-      const dt = clamp((now - lastTime) / 1000, 0, 0.05);
+      const rawDt = (now - lastTime) / 1000;
+      const dt = clamp(rawDt, 0, 0.05);
+      const posDt = clamp(rawDt, 0, 0.14);
       lastTime = now;
-      const mobile = window.innerWidth < 700;
+      const w = window.innerWidth;
+      const mobile = w < 700;
+      const tablet = w >= 700 && w < 1200;
       const storyT = storyState.chapterFloat;
 
-      const targetX = storyState.targetX * (mobile ? 0.18 : 1);
-      currentX = damp(currentX, targetX, 3.5, dt);
+      const targetX = mobile ? 0 : storyState.targetX;
+      currentX = damp(currentX, targetX, 7.5, posDt);
 
-      showroomRoot.scale.setScalar((mobile ? 0.52 : 0.82) * (reduceMotion ? 1 : (0.86 + intro.v * 0.14)));
-      showroomRoot.position.x = mobile ? currentX * 0.18 : currentX;
+      const baseScale = mobile ? 0.48 : (tablet ? 0.66 : 0.78);
+      showroomRoot.scale.setScalar(baseScale * (reduceMotion ? 1 : (0.86 + intro.v * 0.14)));
+      showroomRoot.position.x = currentX;
+
+      // Smooth multi-brand switching (Ferrari 458 <-> BMW M4 Competition)
+      const desiredVehicle = vehicleState.mode === 'auto'
+        ? (storyT >= 2.6 ? 1 : 0)
+        : vehicleState.manual;
+      const targetVehicle = (desiredVehicle === 1 && bmwGroup) ? 1 : 0;
+      if (targetVehicle !== vehicleState.active) {
+        vehicleState.active = targetVehicle;
+        updateVehicleUI(targetVehicle);
+      }
+      vehicleMix = reduceMotion ? targetVehicle : damp(vehicleMix, targetVehicle, 6.5, posDt);
+      if (ferrariGroup && bmwGroup) {
+        const showBMW = vehicleMix >= 0.5;
+        ferrariGroup.visible = !showBMW;
+        bmwGroup.visible = showBMW;
+        const fScale = clamp(1 - vehicleMix * 2, 0, 1);
+        const bScale = clamp((vehicleMix - 0.5) * 2, 0, 1);
+        ferrariGroup.scale.setScalar(0.84 + 0.16 * (0.5 + 0.5 * fScale));
+        bmwGroup.scale.setScalar(0.84 + 0.16 * (0.5 + 0.5 * bScale));
+      } else if (ferrariGroup) {
+        ferrariGroup.visible = true;
+        ferrariGroup.scale.setScalar(1);
+      }
 
       if (!reduceMotion && !dragging) {
         const scrollImpulse = Math.min(storyState.smoothVelocity * 0.00008, 0.012);

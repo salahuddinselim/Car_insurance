@@ -1,0 +1,13 @@
+[1207/225342.302:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/225342.583:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x4cc001be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1207/225343.285:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x4cc001be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1207/225343.806:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x4cc001be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[1207/225344.046:ERROR:gpu\command_buffer\service\gl_utils.cc:430] [.WebGL-0x4cc001be000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[1207/225452.329:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/225457.347:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/225507.352:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/230717.139:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/230722.159:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/230732.170:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/230752.187:WARNING:net\dns\dns_config_service_win.cc:609] Failed to read DnsConfig.
+[1207/230927.357:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:253] SharedImageManager::ProduceSkia: Trying to Produce a Skia representation from a non-existent mailbox.

@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gosnells Smash Repairs | The Art of Restoration</title>
   <meta name="description" content="Insurance approved panel beating, welding and refinishing in Maddington, Perth. Restoring vehicles with precision since 1973. Free quotes, loan cars and all insurance work accepted. MRB9647.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/styles.css">
   <link rel="stylesheet" href="assets/css/hero.css">
   <link rel="stylesheet" href="assets/css/animations.css">
@@ -71,7 +71,12 @@
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Gosnells Smash Repairs home">
-      <img src="assets/brand/logo-light.svg" alt="Gosnells Smash Repairs">
+      <svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56" role="img" aria-hidden="true">
+        <rect x="3" y="8" width="40" height="40" fill="none" stroke="#e6a230" stroke-width="3"/>
+        <path d="M31 19H20a9 9 0 1 0 0 18h8v-6h-8a3 3 0 1 1 0-6h11z" fill="#e6a230"/>
+        <text x="55" y="28" fill="#f5f6f4" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="25" font-weight="700" letter-spacing="1.2">GOSNELLS</text>
+        <text x="56" y="44" fill="#e6a230" font-family="Barlow, Arial, sans-serif" font-size="8.6" font-weight="700" letter-spacing="2.9">SMASH REPAIRS</text>
+      </svg>
     </a>
     <nav class="navlinks" id="navlinks" aria-label="Main navigation">
       <a href="#story">The story</a>
@@ -104,6 +109,10 @@
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span>Scroll to explore</span><i></i></div>
+    <div class="drag-cue" id="dragCue" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v2.6h-2.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg>
+      <span>Drag stage to spin 360&deg;</span>
+    </div>
   </section>
 
   <!-- 02 ABOUT / THE WORKSHOP -->
@@ -138,12 +147,12 @@
     <div class="wrap chapter__inner">
       <div class="chapter__copy">
         <h2 data-reveal>Precision is measurable.</h2>
-        <p data-reveal>On our stage: a Ferrari 458 Italia. The numbers below illustrate the standard we aspire to in the workshop &mdash; exact, repeatable, uncompromised. Our real credentials follow them.</p>
+        <p data-reveal>On our stage: iconic European performance vehicles &mdash; from the Ferrari 458 Italia to the BMW M4 Competition. The numbers below illustrate the standard we aspire to in the workshop &mdash; exact, repeatable, uncompromised. Our real credentials follow them.</p>
         <dl class="spec-list" data-reveal>
-          <div><dt>Stage car</dt><dd>Ferrari 458 Italia</dd></div>
-          <div><dt>Output</dt><dd>570 hp <small>illustrative</small></dd></div>
-          <div><dt>0&ndash;100 km/h</dt><dd>3.4 s <small>illustrative</small></dd></div>
-          <div><dt>Top speed</dt><dd>325 km/h <small>illustrative</small></dd></div>
+          <div><dt>Stage car</dt><dd id="specCar">Ferrari 458 Italia</dd></div>
+          <div><dt>Output</dt><dd id="specOutput">570 hp <small>illustrative</small></dd></div>
+          <div><dt>0&ndash;100 km/h</dt><dd id="specAccel">3.4 s <small>illustrative</small></dd></div>
+          <div><dt>Top speed</dt><dd id="specSpeed">325 km/h <small>illustrative</small></dd></div>
           <div><dt>Workshop licence</dt><dd>MRB9647</dd></div>
         </dl>
         <p class="fine-print" data-reveal>Stage performance figures are illustrative and are not claims about the repair business or a specific vehicle we have worked on.</p>
@@ -210,6 +219,7 @@
           <div class="field"><label for="type">Type of job</label><select id="type" name="job_type"><option>Insurance claim</option><option>Third-party claim</option><option>Private repair</option><option>Respray / refinish</option><option>Not sure yet</option></select></div>
           <div class="field"><label for="message">Describe the damage</label><textarea id="message" name="message" placeholder="Which panels are affected, and is the vehicle drivable?"></textarea></div>
           <button class="btn btn-primary" type="submit">Send my request</button>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
           <p class="form-fine">Fields marked * are required. This opens your own email app with the details filled in.</p>
         </form>
       </div>
@@ -221,7 +231,12 @@
 <footer>
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <img src="assets/brand/logo-light.svg" alt="Gosnells Smash Repairs">
+      <svg xmlns="http://www.w3.org/2000/svg" width="240" height="56" viewBox="0 0 240 56" role="img" aria-label="Gosnells Smash Repairs">
+        <rect x="3" y="8" width="40" height="40" fill="none" stroke="#e6a230" stroke-width="3"/>
+        <path d="M31 19H20a9 9 0 1 0 0 18h8v-6h-8a3 3 0 1 1 0-6h11z" fill="#e6a230"/>
+        <text x="55" y="28" fill="#f5f6f4" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-size="25" font-weight="700" letter-spacing="1.2">GOSNELLS</text>
+        <text x="56" y="44" fill="#e6a230" font-family="Barlow, Arial, sans-serif" font-size="8.6" font-weight="700" letter-spacing="2.9">SMASH REPAIRS</text>
+      </svg>
       <p>Insurance approved and preferred independent auto body repair workshop. Panel beating, welding and re-spraying since 1973.</p>
     </div>
     <div>
@@ -260,18 +275,29 @@
   </div>
 </footer>
 
-<div class="chapter-rail is-hidden" id="chapterRail" aria-hidden="true">
+<div class="chapter-rail is-hidden" id="chapterRail">
+  <button type="button" class="chapter-rail__step" id="chapterPrev" aria-label="Previous chapter">&lsaquo;</button>
   <span class="chapter-rail__count" id="chapterCount">01 / 07</span>
   <span class="chapter-rail__name" id="chapterName">Arrival</span>
   <span class="chapter-rail__track"><i id="chapterProgress"></i></span>
+  <button type="button" class="chapter-rail__step" id="chapterNext" aria-label="Next chapter">&rsaquo;</button>
 </div>
 
-<div class="finish-ui" id="finishUI">
-  <span class="finish-ui__label">Finish</span>
-  <button type="button" class="finish-ui__swatch" data-finish="0" style="--swatch:#d40000" aria-label="Rosso red finish" aria-pressed="true"></button>
-  <button type="button" class="finish-ui__swatch" data-finish="1" style="--swatch:#e4e0d5" aria-label="Bone white finish" aria-pressed="false"></button>
-  <button type="button" class="finish-ui__swatch" data-finish="2" style="--swatch:#3b4246" aria-label="Graphite finish" aria-pressed="false"></button>
-  <button type="button" class="finish-ui__auto" id="finishAuto" aria-pressed="true">Auto</button>
+<div class="stage-dock" id="finishUI" role="region" aria-label="Showroom vehicle and finish controls">
+  <div class="stage-dock__group" role="group" aria-label="Vehicle brand">
+    <span class="stage-dock__label">Vehicle</span>
+    <button type="button" class="stage-dock__btn" data-vehicle="0" aria-pressed="true">Ferrari</button>
+    <button type="button" class="stage-dock__btn" data-vehicle="1" aria-pressed="false">BMW M4</button>
+    <button type="button" class="stage-dock__btn" id="vehicleAuto" aria-pressed="true">Auto</button>
+  </div>
+  <span class="stage-dock__divider" aria-hidden="true"></span>
+  <div class="stage-dock__group" role="group" aria-label="Paint finish">
+    <span class="stage-dock__label">Finish</span>
+    <button type="button" class="finish-ui__swatch" data-finish="0" style="--swatch:#d40000" aria-label="Rosso red finish" aria-pressed="true"></button>
+    <button type="button" class="finish-ui__swatch" data-finish="1" style="--swatch:#e4e0d5" aria-label="Bone white finish" aria-pressed="false"></button>
+    <button type="button" class="finish-ui__swatch" data-finish="2" style="--swatch:#4d565c" aria-label="Graphite finish" aria-pressed="false"></button>
+    <button type="button" class="finish-ui__auto" id="finishAuto" aria-pressed="true">Auto</button>
+  </div>
 </div>
 
 <script src="assets/vendor/gsap.min.js" defer></script>

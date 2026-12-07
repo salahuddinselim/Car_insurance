@@ -13,18 +13,17 @@
     return;
   }
 
-  // ── Default reveal — clip-path slide up, not plain opacity/Y ──────────────
+  // ── Default reveal ────────────────────────────────────────────────────────
   reveals.forEach(el => {
     if (el.closest('.chapter--hero') || el.closest('[data-reveal-group]')) return;
     gsap.fromTo(el,
-      { opacity: 0, y: 28, clipPath: 'inset(0 0 12% 0)' },
+      { opacity: 0, y: 20 },
       {
         opacity: 1,
         y: 0,
-        clipPath: 'inset(0 0 0% 0)',
-        duration: 1.1,
+        duration: 0.75,
         ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true }
       }
     );
   });
@@ -34,15 +33,14 @@
     const children = Array.from(group.children).filter(c => c.hasAttribute('data-reveal'));
     if (!children.length) return;
     gsap.fromTo(children,
-      { opacity: 0, x: -18, clipPath: 'inset(0 0 0 8%)' },
+      { opacity: 0, y: 14 },
       {
         opacity: 1,
-        x: 0,
-        clipPath: 'inset(0 0 0 0%)',
-        duration: 0.9,
-        stagger: { each: 0.14, ease: 'power2.inOut' },
+        y: 0,
+        duration: 0.65,
+        stagger: { each: 0.09, ease: 'power2.out' },
         ease: 'expo.out',
-        scrollTrigger: { trigger: group, start: 'top 88%', once: true }
+        scrollTrigger: { trigger: group, start: 'top 92%', once: true }
       }
     );
   });
@@ -57,7 +55,7 @@
     const words = rawText.split(/(\s+)/);
     heroHeading.innerHTML = words.map(w =>
       /\s+/.test(w) ? w :
-      `<span class="word-mask" style="display:inline-block;overflow:hidden;vertical-align:bottom">` +
+      `<span class="word-mask" style="display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:0.08em;margin-bottom:-0.08em">` +
       `<span class="word-inner" style="display:inline-block">${w}</span></span>`
     ).join('');
 

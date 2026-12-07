@@ -68,7 +68,7 @@
 .scroll-cue {
   position: absolute;
   left: var(--pad);
-  bottom: 34px;
+  bottom: 42px;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -100,6 +100,28 @@
   to { transform: scaleX(1); }
 }
 
+.drag-cue {
+  position: absolute;
+  right: var(--pad);
+  bottom: 96px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-soft);
+  background: rgba(5, 7, 8, 0.56);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+}
+.drag-cue svg { color: var(--amber); flex: 0 0 auto; }
+.drag-cue.is-hidden { opacity: 0; visibility: hidden; transform: translateY(6px); }
+
 .car-loading {
   position: fixed;
   left: 50%;
@@ -129,7 +151,8 @@
 
 @media (max-width: 700px) {
   .studio__poster { top: 64%; right: -10%; width: 118vw; }
-  .scroll-cue { display: none; }
+  .scroll-cue,
+  .drag-cue { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
