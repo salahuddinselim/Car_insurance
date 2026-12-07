@@ -4,7 +4,7 @@
   z-index: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 52% 62% at 70% 48%, rgba(230, 162, 48, 0.1), transparent 70%),
+    radial-gradient(ellipse 52% 40% at 70% 30%, rgba(230, 162, 48, 0.07), transparent 70%),
     radial-gradient(ellipse 60% 80% at 18% 92%, rgba(72, 88, 96, 0.14), transparent 72%),
     #050708;
   cursor: grab;
@@ -21,7 +21,7 @@
   transform: translateZ(0);
 }
 
-/* Optimized studio grid overlay - pure CSS, zero GPU refilter */
+/* Studio grid overlay */
 .studio::before {
   content: '';
   position: absolute;
@@ -34,7 +34,7 @@
   background-size: 100% 100%, 72px 100%;
 }
 
-/* Fast hardware-accelerated vignette */
+/* Vignette */
 .studio::after {
   content: '';
   position: absolute;
@@ -63,54 +63,6 @@
   width: 100%;
   height: auto;
   filter: drop-shadow(0 34px 44px rgba(0, 0, 0, 0.7));
-}
-
-/* Hero eyebrow */
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  color: var(--amber);
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-.hero-eyebrow::before {
-  content: '';
-  display: inline-block;
-  width: 20px;
-  height: 1px;
-  background: var(--amber);
-}
-
-/* Fast gradient card backdrop for text readability */
-.chapter__copy::before {
-  content: '';
-  position: absolute;
-  inset: -40px calc(var(--pad) * -0.6) -80px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(5, 7, 8, 0.92) 0%,
-    rgba(5, 7, 8, 0.82) 55%,
-    rgba(5, 7, 8, 0.25) 100%
-  );
-  mask-image: linear-gradient(135deg, #000 60%, transparent 100%);
-  -webkit-mask-image: linear-gradient(135deg, #000 60%, transparent 100%);
-}
-.chapter--copy-right .chapter__copy::before {
-  background: linear-gradient(
-    -135deg,
-    rgba(5, 7, 8, 0.92) 0%,
-    rgba(5, 7, 8, 0.8) 55%,
-    rgba(5, 7, 8, 0.22) 100%
-  );
-  mask-image: linear-gradient(-135deg, #000 60%, transparent 100%);
-  -webkit-mask-image: linear-gradient(-135deg, #000 60%, transparent 100%);
 }
 
 .scroll-cue {
@@ -172,96 +124,12 @@
 .car-loading__bar { width: 168px; height: 2px; background: rgba(245, 246, 244, 0.14); }
 .car-loading__bar i { display: block; height: 100%; width: 100%; background: var(--amber); transform: scaleX(0.04); transform-origin: left; transition: transform 0.2s ease; }
 
-/* Chapter typography adjustments */
-.chapter h1 {
-  font-size: clamp(3rem, 6.5vw, 6.2rem);
-  letter-spacing: -0.025em;
-  line-height: 0.9;
-  font-weight: 800;
-  margin-bottom: 20px;
-}
-.chapter h2 {
-  font-size: clamp(2.6rem, 5.2vw, 4.8rem);
-  letter-spacing: -0.02em;
-  line-height: 0.94;
-  margin-bottom: 20px;
-}
-.chapter .lede {
-  font-size: 15px;
-  line-height: 1.8;
-  color: rgba(245, 246, 244, 0.74);
-  max-width: 48ch;
-  margin-bottom: 26px;
-}
-
-.cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 28px;
-}
-
-.credential-line {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(199, 204, 208, 0.12);
-  color: rgba(245, 246, 244, 0.5);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.credential-line::before {
-  content: '';
-  display: inline-block;
-  width: 16px;
-  height: 1px;
-  background: var(--amber);
-  margin-right: 12px;
-  flex-shrink: 0;
-}
-
-/* Chapter rail avoiding hero overlap */
-.chapter-rail {
-  position: fixed;
-  left: clamp(22px, 4.4vw, 72px);
-  bottom: 26px;
-  z-index: 45;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  pointer-events: none;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: opacity 0.3s ease;
-}
-.chapter-rail__count { color: var(--amber); font-variant-numeric: tabular-nums; text-shadow: 0 0 10px rgba(230, 162, 48, 0.4); }
-.chapter-rail__name { color: rgba(245, 246, 244, 0.72); }
-.chapter-rail__track { display: block; width: 80px; height: 1px; background: var(--line); overflow: hidden; }
-.chapter-rail__track i { display: block; height: 100%; width: 100%; background: var(--amber); transform: scaleX(0); transform-origin: left; }
-
 /* Word mask for 3D flip text reveal */
 .word-mask { perspective: 600px; }
 
 @media (max-width: 700px) {
   .studio__poster { top: 64%; right: -10%; width: 118vw; }
-  .scroll-cue { bottom: 94px; }
-  .scroll-cue i { width: 42px; }
-  .chapter__copy::before,
-  .chapter--copy-right .chapter__copy::before {
-    inset: -60px calc(var(--pad) * -1) -180px;
-    background: linear-gradient(180deg, rgba(5, 7, 8, 0.95) 0%, rgba(5, 7, 8, 0.88) 55%, rgba(5, 7, 8, 0.38) 100%);
-    mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
-  }
-  .cta-row { flex-direction: column; align-items: stretch; }
-  .cta-row .btn { width: 100%; min-height: 50px; }
+  .scroll-cue { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

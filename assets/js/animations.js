@@ -48,14 +48,6 @@
   });
 
   // ── Hero — cinematic entrance ──────────────────────────────────────────────
-  const heroEyebrow = document.querySelector('.hero-eyebrow');
-  if (heroEyebrow) {
-    gsap.fromTo(heroEyebrow,
-      { opacity: 0, y: -10 },
-      { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: 0.25 }
-    );
-  }
-
   const heroHeading = document.querySelector('.chapter--hero h1');
   if (heroHeading) {
     // Explicitly reveal parent h1 so word-inner is visible
@@ -140,21 +132,4 @@
     }
   }
 
-  // ── Chapter rail fade in ───────────────────────────────────────────────────
-  const rail = document.getElementById('chapterRail');
-  if (rail) {
-    gsap.fromTo(rail,
-      { opacity: 0, y: 12 },
-      { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 1.2 }
-    );
-  }
-
-  // ── Finish UI fade in ──────────────────────────────────────────────────────
-  const finishUI = document.getElementById('finishUI');
-  if (finishUI) {
-    gsap.fromTo(finishUI,
-      { opacity: 0, y: 10 },
-      { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out', delay: 1.4 }
-    );
-  }
 })();

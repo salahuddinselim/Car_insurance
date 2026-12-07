@@ -18,16 +18,16 @@ colors:
 typography:
   display:
     fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "clamp(3.3rem, 6.1vw, 6rem)"
-    fontWeight: 700
-    lineHeight: 0.88
-    letterSpacing: "-0.028em"
+    fontSize: "clamp(3rem, 5.6vw, 5.5rem)"
+    fontWeight: 800
+    lineHeight: 0.9
+    letterSpacing: "-0.025em"
   headline:
     fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "clamp(2.8rem, 4.7vw, 4.9rem)"
+    fontSize: "clamp(2.6rem, 5vw, 4.8rem)"
     fontWeight: 700
-    lineHeight: 0.92
-    letterSpacing: "-0.028em"
+    lineHeight: 0.94
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Barlow, Arial, sans-serif"
     fontSize: "15px"
@@ -159,8 +159,8 @@ The palette is a dark neutral stage with one warm, precise accent.
 **Character:** Condensed display type creates showroom-poster authority; humanist body copy keeps the business information plain, trustworthy, and readable.
 
 ### Hierarchy
-- **Display** (700, clamp(3.3rem, 6.1vw, 6rem), 0.88): Hero statement only.
-- **Headline** (700, clamp(2.8rem, 4.7vw, 4.9rem), 0.92): Chapter headings.
+- **Display** (800, clamp(3rem, 5.6vw, 5.5rem), 0.9): Hero statement only.
+- **Headline** (700, clamp(2.6rem, 5vw, 4.8rem), 0.94): Chapter headings.
 - **Body** (400, 15px, 1.7): Primary copy, maximum 52ch.
 - **Label** (700, 11px, 0.12em): Functional metadata, form labels, and chapter rail.
 - **Button / Field** (700 / 400, 14px, 0.13em / normal): Calls to action and form inputs.
@@ -183,7 +183,7 @@ At 1100px and below, copy widens; at 1000px and below, the navigation collapses 
 
 ## Elevation & Depth
 
-Depth is atmospheric, not card-based. The stage uses a PMREM showroom environment, floor reflection, a spotlight cone, turntable rings, and a soft AO shadow under the car. Page surfaces are mostly flat and separated by scrims, borders, and light falloff.
+Depth is atmospheric, not card-based. The stage uses a PMREM showroom environment, a low-reflection floor that fogs into Stage Black (no visible horizon), a spotlight cone, turntable rings, and a soft AO shadow under the car. Copy legibility comes from section-wide scrims that fade out at their edges — never from a box behind the text. Page surfaces are mostly flat and separated by scrims, borders, and light falloff.
 
 ### Named Rules
 **The Light Is Structure Rule.** Use reflection, shadow, and gradient falloff for hierarchy; avoid decorative drop shadows on content blocks.
@@ -210,8 +210,8 @@ The system is almost entirely rectangular: 2px button radii, square form fields,
 - **Mobile:** Links collapse into a bordered burger control with animated bars and a full dark panel.
 
 ### Chapter Rail
-- **Style:** Fixed lower-left count, chapter name, and progress rule.
-- **Behavior:** Updates as the car moves between chapters; progress is an amber scale transform.
+- **Style:** Fixed lower-left count, chapter name, and progress rule on the same dark plate as the Finish UI.
+- **Behavior:** Updates as the car moves between chapters; progress is an amber scale transform. Hidden on the hero (the scroll cue owns that corner), on the contact chapter (nothing covers the quote form) and on phones.
 
 ### Finish UI
 - **Style:** Fixed lower-right label with three circular finish swatches and an Auto control.

@@ -2,11 +2,17 @@
   const stage = document.getElementById('carStage');
   if (!stage) return;
 
+  // Resolve assets relative to this script so the site also works from a sub-path
+  // (e.g. a GitHub Pages project URL), not only from the domain root.
+  const ASSETS = new URL('../', (document.currentScript && document.currentScript.src) || location.href + 'assets/js/');
+  const asset = path => new URL(path, ASSETS).href;
+
   const loading = document.getElementById('carLoading');
   const chapters = Array.from(document.querySelectorAll('.chapter'));
   const railCount = document.getElementById('chapterCount');
   const railName = document.getElementById('chapterName');
   const railProgress = document.getElementById('chapterProgress');
+  const rail = document.getElementById('chapterRail');
   const swatches = Array.from(document.querySelectorAll('[data-finish]'));
   const autoButton = document.getElementById('finishAuto');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,7 +57,8 @@
   }
   updateFinishUI();
 
-  const sides = chapters.map(c => c.dataset.side === 'left' ? -2.45 : 2.45);
+  // Copy on the right is wider-set than the hero copy, so the car travels further left to clear it.
+  const sides = chapters.map(c => c.dataset.side === 'left' ? -3.15 : 2.45);
   let lastScrollY = window.scrollY;
 
   // ── High Performance Cached Chapter Metrics (Zero Reflow on Scroll) ────────
@@ -98,6 +105,8 @@
       railCount.textContent = String(active + 1).padStart(2, '0') + ' / ' + String(chapters.length).padStart(2, '0');
       railName.textContent = chapters[active].dataset.chapter || '';
       railProgress.style.transform = 'scaleX(' + storyState.progress.toFixed(4) + ')';
+      // The hero has its own scroll cue in that corner, and nothing may cover the quote form.
+      if (rail) rail.classList.toggle('is-hidden', active === 0 || active === chapters.length - 1);
     }
   }
 
@@ -139,19 +148,10 @@
   const lowPower = (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
     (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
 
-  if (!document.querySelector('script[type="importmap"]')) {
-    const importMap = document.createElement('script');
-    importMap.type = 'importmap';
-    importMap.textContent = JSON.stringify({
-      imports: { 'three': './assets/vendor/three.module.min.js', 'three/addons/': './assets/vendor/addons/' }
-    });
-    document.head.appendChild(importMap);
-  }
-
   Promise.all([
-    import('/assets/vendor/three.module.min.js'),
-    import('/assets/vendor/addons/loaders/GLTFLoader.js'),
-    import('/assets/vendor/addons/loaders/DRACOLoader.js')
+    import(asset('vendor/three.module.min.js')),
+    import(asset('vendor/addons/loaders/GLTFLoader.js')),
+    import(asset('vendor/addons/loaders/DRACOLoader.js'))
   ]).then(([THREE, gltfMod, dracoMod]) => {
     init(THREE, gltfMod.GLTFLoader, dracoMod.DRACOLoader);
   }).catch((err) => {
@@ -180,6 +180,8 @@
     stage.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    // Let the floor fall away into the stage black instead of ending on a hard horizon line.
+    scene.fog = new THREE.Fog(0x050708, 13, 30);
 
     // ── High-Contrast Studio Environment ─────────────────────────────────────
     const envScene = new THREE.Scene();
@@ -207,10 +209,10 @@
 
     // ── Floor & Grid ──────────────────────────────────────────────────────────
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0x05080a,
+      color: 0x040607,
       metalness: 0.88,
-      roughness: 0.28,
-      envMapIntensity: 0.65
+      roughness: 0.34,
+      envMapIntensity: 0.28
     });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), floorMat);
     floor.rotation.x = -Math.PI / 2;
@@ -402,12 +404,12 @@
 
     // ── GLTF Model Load ───────────────────────────────────────────────────────
     const draco = new DRACOLoader();
-    draco.setDecoderPath('/assets/vendor/draco/');
+    draco.setDecoderPath(asset('vendor/draco/'));
     const gltfLoader = new GLTFLoader();
     gltfLoader.setDRACOLoader(draco);
 
     gltfLoader.load(
-      '/assets/models/ferrari.glb',
+      asset('models/ferrari.glb'),
       gltf => {
         const car = gltf.scene.children[0] || gltf.scene;
         const body = car.getObjectByName('body');
@@ -425,7 +427,7 @@
           }
         });
 
-        const shadowMap = new THREE.TextureLoader().load('/assets/models/ferrari_ao.png');
+        const shadowMap = new THREE.TextureLoader().load(asset('models/ferrari_ao.png'));
         shadowMap.colorSpace = THREE.SRGBColorSpace;
         const shadowPlane = new THREE.Mesh(
           new THREE.PlaneGeometry(0.655 * 4.2, 1.3 * 4.2),
@@ -498,6 +500,8 @@
       camera.fov = mobile ? 44 : 32;
       baseCameraY = mobile ? 2.7 : 2.1;
       baseCameraZ = mobile ? 13.0 : 11.2;
+      // On phones the copy fills the upper viewport; aim higher so the car sits in the lower third.
+      cameraTarget.y = mobile ? 2.3 : 0.55;
       camera.updateProjectionMatrix();
       measureChapters();
       updateStory();
